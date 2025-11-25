@@ -1,15 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Activity } from "../types";
 import { categories } from "../data/categories";
-import type {
-  ActivityActions,
-  ActivityState,
-} from "../reducers/activity-reducer";
-
-type FromProps = {
-  dispatch: React.ActionDispatch<[action: ActivityActions]>;
-  state: ActivityState;
-};
+import { useActivity } from "../hooks/useActivity";
 
 const initialActivity: Activity = {
   id: crypto.randomUUID(),
@@ -18,7 +10,8 @@ const initialActivity: Activity = {
   calories: 0,
 };
 
-export default function Form({ dispatch, state }: FromProps) {
+export default function Form() {
+  const { state, dispatch } = useActivity();
   const [activity, setActivity] = useState<Activity>(initialActivity);
 
   useEffect(() => {
@@ -58,6 +51,7 @@ export default function Form({ dispatch, state }: FromProps) {
 
   return (
     <form
+      id="activity-form"
       className="space-y-5 bg-white shadow p-10 rounded-lg"
       onSubmit={handleSubmit}
     >

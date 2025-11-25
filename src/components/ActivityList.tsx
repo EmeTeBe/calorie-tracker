@@ -1,23 +1,32 @@
 import type { Activity } from "../types";
 import { categories } from "../data/categories";
 import { PencilSquareIcon, XCircleIcon } from "@heroicons/react/24/solid";
-import type { ActivityActions } from "../reducers/activity-reducer";
-
-type ActivityListProps = {
-  activities: Activity[];
-  dispatch: React.ActionDispatch<[action: ActivityActions]>;
-};
+import { useActivity } from "../hooks/useActivity";
 
 const CATEGORY_NAMES = Object.fromEntries(
   categories.map((cat) => [cat.id, cat.name])
 );
 
-export default function ActivityList({
-  activities,
-  dispatch,
-}: ActivityListProps) {
+export default function ActivityList() {
+  const { state, dispatch } = useActivity();
+  const { activities } = state;
+
   const getCategoryName = (category: Activity["category"]) =>
     CATEGORY_NAMES[category] || "";
+
+  const handleEdit = (id: Activity["id"]) => {
+    dispatch({
+      type: "set-activeId",
+      payload: { id: id },
+    });
+    setTimeout(() => {
+      const formElement = document.getElementById("activity-form");
+      if (formElement) {
+        formElement.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+    }, 100);
+  };
+
   return (
     <>
       <h2 className="text-4xl font-bold text-slate-600 text-center">
@@ -52,14 +61,7 @@ export default function ActivityList({
               </p>
             </div>
             <div className="flex gap-5 items-center">
-              <button
-                onClick={() =>
-                  dispatch({
-                    type: "set-activeId",
-                    payload: { id: activity.id },
-                  })
-                }
-              >
+              <button onClick={() => handleEdit(activity.id)}>
                 <PencilSquareIcon className="h-8 w-8 text-stone-500 cursor-pointer" />
               </button>
               <button
